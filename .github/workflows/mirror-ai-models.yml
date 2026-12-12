@@ -1,0 +1,29 @@
+name: mirror-ai-models
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Mirror the AI model releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM: Comett1225/AbsentMotion
+        run: |
+          set -euo pipefail
+          for n in 1 2 3 4 5 6 7 8 9; do
+            tag="ai-models-$n"
+            echo "== $tag =="
+            rm -rf "$tag" && mkdir -p "$tag"
+            gh release download "$tag" -R "$UPSTREAM" -D "$tag" --clobber
+            if ! gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release create "$tag" -R "$GITHUB_REPOSITORY" --title "AI models $n" --notes "AI models $n, mirrored from the AbsentMotion project."
+            fi
+            gh release upload "$tag" -R "$GITHUB_REPOSITORY" "$tag"/* --clobber
+          done
