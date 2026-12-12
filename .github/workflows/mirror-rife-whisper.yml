@@ -1,0 +1,56 @@
+name: mirror-rife-whisper
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Mirror the RIFE models
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          base="https://raw.githubusercontent.com/TNTwise/rife-ncnn-vulkan/13338e38debe2e400b3eeecf6792312d01a692f9/models"
+          mirror() {
+            tag="$1"; folder="$2"; sha_param="$3"; sha_bin="$4"
+            echo "== $tag =="
+            rm -rf "$tag" && mkdir -p "$tag"
+            curl -fsSL --retry 3 -o "$tag/flownet.param" "$base/$folder/flownet.param"
+            curl -fsSL --retry 3 -o "$tag/flownet.bin" "$base/$folder/flownet.bin"
+            echo "$sha_param  $tag/flownet.param" | sha256sum -c -
+            echo "$sha_bin  $tag/flownet.bin" | sha256sum -c -
+            gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+              gh release create "$tag" -R "$GITHUB_REPOSITORY" --title "RIFE model $folder" --notes "RIFE model files, mirrored from the rife-ncnn-vulkan project (MIT)."
+            gh release upload "$tag" -R "$GITHUB_REPOSITORY" "$tag/flownet.param" "$tag/flownet.bin" --clobber
+          }
+          mirror rife-models-1 rife-v4.25-lite \
+            e55b76f197b89637dc824ce89e64878df419214d3cf6a10aea0283c61b93a908 \
+            350a15e464bea5ad378e06c0fb43996e90a0d35653d5a6ef6bc980d832538fb7
+          mirror rife-models-2 rife-v4.25 \
+            6ba231fb00e4ae82b120f938d9b2df91db32fbf322bd110f29450efaf61848d6 \
+            10de487a095e61cb2971c39e3b5e17005a70fba6201c77fb96e063f4423b583f
+          mirror rife-models-3 rife-v4.26-large \
+            5b26d92a5d67f95f8d95dc2d3360c30ec4576128dc7505a5475127a022234e86 \
+            6b2606352ff5c7da1c0affcea3a572e651c02ead1d2514b9670f1d67769cbdd2
+
+      - name: Mirror the Whisper models
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          base="https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1"
+          tag="whisper-models"
+          rm -rf "$tag" && mkdir -p "$tag"
+          curl -fsSL --retry 3 -o "$tag/ggml-small-q8_0.bin" "$base/ggml-small-q8_0.bin"
+          curl -fsSL --retry 3 -o "$tag/ggml-large-v3-turbo-q8_0.bin" "$base/ggml-large-v3-turbo-q8_0.bin"
+          echo "49c8fb02b65e6049d5fa6c04f81f53b867b5ec9540406812c643f177317f779f  $tag/ggml-small-q8_0.bin" | sha256sum -c -
+          echo "317eb69c11673c9de1e1f0d459b253999804ec71ac4c23c17ecf5fbe24e259a1  $tag/ggml-large-v3-turbo-q8_0.bin" | sha256sum -c -
+          gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$tag" -R "$GITHUB_REPOSITORY" --title "Whisper models" --notes "Whisper speech models, mirrored from the whisper.cpp project (MIT)."
+          gh release upload "$tag" -R "$GITHUB_REPOSITORY" "$tag/ggml-small-q8_0.bin" "$tag/ggml-large-v3-turbo-q8_0.bin" --clobber
