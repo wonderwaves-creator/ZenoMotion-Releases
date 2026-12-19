@@ -1,0 +1,19 @@
+ZenoMotion
+Copyright 2026 The ZenoMotion authors
+
+Includes AbsentMotion:
+AbsentMotion
+Copyright 2026 The AbsentMotion authors
+Based on AbsentMotion by the AbsentMotion authors, https://github.com/Comett1225/AbsentMotion
+
+ZenoMotion includes updates from AbsentMotion v5.6.3 and v5.6.4 (Apache License 2.0).
+Contributors credited by the upstream project for those updates:
+- XYZ rotation on the Move pad: Hada45 (https://github.com/Hada45)
+- Rotation dial improvements: Mandrusian (https://github.com/Mandrusian)
+
+ZenoMotion is a modified version of AbsentMotion: features were modified, features were added and the app was
+rebranded. Modified source code files carry a notice naming the AbsentMotion authors and saying that ZenoMotion
+changed them. The full list is in MODIFICATIONS.md, and the licence split is in LICENSING.md.
+
+Anyone who redistributes ZenoMotion or builds on it must keep this NOTICE file and show the credits above where
+their app lists licences or credits.
