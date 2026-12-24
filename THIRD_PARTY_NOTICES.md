@@ -678,9 +678,10 @@ can remove the add-on.
 
 ## 3. Kotlin and Compose libraries
 
-Versions are the ones the build resolved on 2026-10-18. The Apache-2.0 text is in appendix A.21. For all Apache-2.0
-entries below the copyright holders are named in the projects' own repositories ("see upstream"). The artifacts were not
-inspected for a `META-INF/NOTICE` file.
+Versions are the ones the build resolved on 2026-10-18, except the Credential Manager and Google ID libraries added
+later, whose versions are the ones declared in `android/build.gradle.kts`. The Apache-2.0 text is in appendix A.21. For
+all Apache-2.0 entries below the copyright holders are named in the projects' own repositories ("see upstream"). The
+artifacts were not inspected for a `META-INF/NOTICE` file.
 
 ### AndroidX Compose, Activity Compose and Material 3
 
@@ -689,6 +690,23 @@ inspected for a `META-INF/NOTICE` file.
 - Copyright: see upstream.
 - URL: https://developer.android.com/jetpack/androidx
 - Used in: the app's user interface.
+
+### Credential Manager and Google ID
+
+- Version: `androidx.credentials:credentials` 1.6.0, `androidx.credentials:credentials-play-services-auth` 1.6.0 and
+  `com.google.android.libraries.identity.googleid:googleid` 1.2.1 (declared in `android/build.gradle.kts`). The Play
+  services sign-in implementation brings `com.google.android.gms:play-services-auth` 21.1.1,
+  `play-services-auth-blockstore` 16.4.0, `play-services-fido` 21.0.0 and `play-services-identity-credentials` 16.0.0-alpha08,
+  with the other Play services libraries they depend on. Credential Manager also brings `androidx.biometric:biometric`
+  1.1.0, `androidx.core:core` 1.15.0 and `androidx.annotation:annotation` 1.8.1.
+- Licence: Credential Manager, Google ID, Biometric, Core and Annotation are Apache-2.0 (text in appendix A.21). The Google
+  Play services libraries are not open source; Google distributes them under the Android Software Development Kit License
+  and the Google APIs Terms of Service.
+- Copyright: see upstream (Google LLC and the Android Open Source Project contributors).
+- URL: https://developer.android.com/jetpack/androidx/releases/credentials,
+  https://developers.google.com/identity/android-credential-manager, https://developers.google.com/android/guides/overview,
+  https://developers.google.com/terms
+- Used in: signing in with a Google account in the app.
 
 ### CameraX and the AndroidX libraries it needs
 
@@ -825,7 +843,7 @@ Third-party parts of the runtime, with the file in the `legal` folder that holds
   (appendix A.21); copyright see upstream. URL: https://github.com/JetBrains/java-annotations and https://jspecify.dev/
 - Brotli decoder 0.1.2 (`org.brotli:dec`): MIT (appendix A.35); copyright the Brotli Authors. URL: https://github.com/google/brotli
   Used for opening WOFF2 fonts.
-- org.json 20250517 (`org.json:json`): Public Domain, as its Maven POM states. Copyright: see upstream. URL: https://github.com/stleary/JSON-java
+- org.json 20260814 (`org.json:json`): Public Domain, as its Maven POM states. Copyright: see upstream. URL: https://github.com/stleary/JSON-java
   Used for reading and writing JSON.
 - kXML 2 2.3.0 (`net.sf.kxml:kxml2`): a BSD-style licence for the kXML2 classes and Public Domain for the XmlPull API, as its
   Maven POM states. Copyright: Stefan Haustein and the kXML contributors (see upstream). URL: https://kxml.sourceforge.net/
@@ -856,7 +874,7 @@ Third-party parts of the runtime, with the file in the `legal` folder that holds
 ### Test-only dependencies (not distributed)
 
 JUnit 4.13.2 (Eclipse Public License 1.0) is used by the unit tests only and is not part of any build output. In the
-Android build kXML 2 2.3.0 and org.json 20240303 are also test-only; the desktop apps bundle them (see above). The tests also read
+Android build kXML 2 2.3.0 and org.json 20260814 are also test-only; the desktop apps bundle them (see above). The tests also read
 `testdata/fonts`, which is not part of any build: WOFF2 copies of the built-in Orbitron and Bebas Neue fonts (the same font data
 in another file format, under the SIL Open Font License 1.1) and a test font made by `tools/axis_test_font.py`.
 
