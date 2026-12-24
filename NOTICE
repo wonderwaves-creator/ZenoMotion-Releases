@@ -1,15 +1,19 @@
 ZenoMotion
-Copyright 2026 The ZenoMotion authors
+Copyright 2026 Mahesh Kandakatla (wonderwaves-creator)
+ZenoMotion's original code, branding and UI changes are his; the upstream parts below stay with their authors.
 
 Includes AbsentMotion:
 AbsentMotion
 Copyright 2026 The AbsentMotion authors
 Based on AbsentMotion by the AbsentMotion authors, https://github.com/Comett1225/AbsentMotion
 
-ZenoMotion includes updates from AbsentMotion v5.6.3 and v5.6.4 (Apache License 2.0).
+ZenoMotion includes updates from AbsentMotion v5.6.3, v5.6.4, v5.6.5, v5.7.0 and v5.7.1 (Apache License 2.0).
 Contributors credited by the upstream project for those updates:
 - XYZ rotation on the Move pad: Hada45 (https://github.com/Hada45)
-- Rotation dial improvements: Mandrusian (https://github.com/Mandrusian)
+- Rotation dial improvements and group trim/preview fixes: Mandrusian (https://github.com/Mandrusian)
+- Linux hardware encoder probe in a child process: sanzydev (https://github.com/sanzydev)
+- Text Physics physics code (dyn4j): skybord32222 (https://github.com/skybord32222)
+- Selective Paste Style basis: dexkaua (https://github.com/dexkaua)
 
 ZenoMotion is a modified version of AbsentMotion: features were modified, features were added and the app was
 rebranded. Modified source code files carry a notice naming the AbsentMotion authors and saying that ZenoMotion

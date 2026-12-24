@@ -20,8 +20,8 @@ dependency is added, removed or upgraded, update this file in the same change.
 
 **Contents**
 
-1. Engine libraries (C and C++): Skia and the libraries it links, whisper.cpp and ggml, RNNoise, ncnn, glslang, the RIFE warp layer, LAME, FFamp with its codec libraries (macOS app: Opus, LAME, mpg123, libvorbis, libogg, OpenAPV, libvpx, dav1d, SVT-AV1; Windows and Linux apps: the same plus libde265, vo-aacenc and OpenCORE AMR, and on Linux libjpeg-turbo and the libva headers; 64-bit Android apps: none), the AppImage runtime (Linux AppImage only), and the video downloader add-on (CPython and yt-dlp, downloaded at run time)
-2. Machine learning models: OpenAI Whisper weights, RIFE and Real-ESRGAN weights, the AI background removal 2.0 model, the DPDFNet and DeepFilterNet3 noise reduction weights, the MI-GAN and LaMa object removal weights and the MobileSAM Split into layers weights (all downloaded at run time), the built-in background removal model
+1. Engine libraries (C and C++): Skia and the libraries it links, whisper.cpp and ggml, RNNoise, ncnn, glslang, Box2D, the RIFE warp layer, LAME, FFamp with its codec libraries (macOS app: Opus, LAME, mpg123, libvorbis, libogg, OpenAPV, libvpx, dav1d, SVT-AV1; Windows and Linux apps: the same plus libde265, vo-aacenc and OpenCORE AMR, and on Linux libjpeg-turbo and the libva headers; 64-bit Android apps: none), the AppImage runtime (Linux AppImage only), and the video downloader add-on (CPython and yt-dlp, downloaded at run time)
+2. Machine learning models: OpenAI Whisper weights, RIFE and Real-ESRGAN weights, the AI background removal 2.0 model, the DPDFNet and DeepFilterNet3 noise reduction weights, the MI-GAN and LaMa object removal weights, the MobileSAM Split into layers weights, the Depth Anything V2 Small depth weights, the MoveNet-style pose weights and the UVR-MDX-NET Inst HQ 5 voice separation weights (all downloaded at run time), the built-in background removal model
 3. Kotlin and Compose libraries, including those bundled in the desktop apps (OpenJDK, Compose Desktop, Skiko, kotlinx)
 4. Fonts, icons and effect thumbnails, and the effect packs downloaded from Community
 5. Appendix: licence texts
@@ -232,7 +232,7 @@ together with Skia.
 
 ### FFamp (desktop apps and 64-bit Android apps)
 
-- Version: the commit of the `third_party/FFamp` submodule this release was built from.
+- Version: the copy of FFamp vendored in `third_party/FFamp/` (not a git submodule) that this release was built from.
 - Licence: FFamp's own code is under the Apache License 2.0 (`third_party/FFamp/LICENSE`, text in appendix A.21). FFamp
   (Fast Forward Absent Multimedia Project) is written by the AbsentMotion project itself, from the public specifications and
   the operating-system documentation. Some of its decoders (Windows Media Audio, VC-1 and older Windows video, H.264, AAC,
@@ -240,9 +240,11 @@ together with Skia.
   code) are based on FFmpeg's code and stay under the GNU Lesser General Public License, version 2.1 or later (text in
   appendix A.29, mpg123's copy), as a separate LGPL part of FFamp: `third_party/FFamp/LGPL_FILES.md` lists every one of
   those files, and `third_party/FFamp/docs/NOTICE.md` names the FFmpeg files and copyright holders each comes from. LAME,
-  mpg123 and libde265 below are LGPL libraries as well. The LGPL parts are linked into the app together with FFamp; the
-  complete source of FFamp and of AbsentMotion is published, so anyone can change those parts and build the app again with
-  them. Its H.264 encoder, its MPEG-4 Part 2 (DivX, Xvid) and MPEG-1/MPEG-2 video decoders and its VA-API encoding are
+  mpg123 and libde265 below are LGPL libraries as well. The LGPL parts are linked into the app together with FFamp.
+  The complete corresponding source of FFamp is in `third_party/FFamp/` (also kept in the project's `FFamp`
+  repository); anyone who distributes a binary build must also make that source, and the source archives of the LGPL
+  libraries listed below, available to recipients as the LGPL requires, so they can change those parts and build the
+  app again with them. Its H.264 encoder, its MPEG-4 Part 2 (DivX, Xvid) and MPEG-1/MPEG-2 video decoders and its VA-API encoding are
   written from the specifications and contain no code from other projects.
 - Copyright: Copyright (c) 2026 the AbsentMotion project.
 - Used in: the macOS app (Apple silicon and Intel), which reads, plays, exports and converts media through it: its own
@@ -389,6 +391,15 @@ FFamp's H.264 decoder is built with NASM, a build tool that is not part of the a
 - Used in: VA-API video decoding on Linux. Only the declarations are compiled in; the system's libva is opened at run
   time.
 
+### Box2D
+
+- Version: 2.4.1, vendored in `shared/cpp/box2d/` and called through `shared/cpp/physics_jni.cpp`.
+- Licence: MIT (text in appendix A.41).
+- Copyright: Copyright (c) 2019 Erin Catto.
+- URL: https://box2d.org/ and https://github.com/erincatto/box2d
+- Used in: the engine library (physics motion on Android and desktop).
+- Added by ZenoMotion; not part of upstream AbsentMotion.
+
 ### AppImage runtime (Linux AppImage only)
 
 - Version: the `continuous` build of 2026-10-19 from https://github.com/AppImage/type2-runtime (`runtime-x86_64`, SHA-256
@@ -481,6 +492,39 @@ can remove the add-on.
   size, checked against its SHA-256, and removable in Settings. "Sharpen faces" finds faces with Android's own
   `android.media.FaceDetector`; no face model is downloaded.
 
+### Depth Anything V2 Small (depth map)
+
+- Version: `dptv2_s.param` and `dptv2_s.bin` (about 48 MiB, ncnn), converted from Depth Anything V2 Small (ViT-S) by
+  the ncnn-android-depth_anything project at commit `b1a5a8cbf3fdf04e632767abcdaa6d71ad51a9b9`.
+- Licence: Apache-2.0 for the Depth Anything V2 Small weights. The ncnn conversion repository carries no licence file,
+  so the converted files are used under the model's Apache-2.0 licence. The Apache-2.0 text is in appendix A.21.
+- Copyright: Copyright (c) 2024 Lihe Yang and the Depth Anything V2 authors. The ncnn conversion is by FeiGeChuanShu.
+- URL: https://github.com/DepthAnything/Depth-Anything-V2
+- Used in: the "Depth map" AI action on images. Downloaded from the pinned conversion URL the first time it is used,
+  after the app has shown its size, checked against its SHA-256, and removable in Settings.
+
+### MoveNet-style pose model (17-joint)
+
+- Version: `lightning.param` and `lightning.bin` (about 4.7 MiB, ncnn), converted from MoveNet SinglePose Lightning
+  (TF Hub `movenet/singlepose/lightning/4`, 17 keypoints) by the ncnn_Android_MoveNet project at commit
+  `117dd9493a6119b5be2016b7b4a5df1deee13b67`.
+- Licence: Apache-2.0 for the MoveNet weights. The ncnn conversion repository carries no licence file, so the
+  converted files are used under the model's Apache-2.0 licence. The Apache-2.0 text is in appendix A.21.
+- Copyright: Copyright 2021 Google LLC (MoveNet). The ncnn conversion is by FeiGeChuanShu.
+- URL: https://tfhub.dev/google/movenet/singlepose/lightning/4 and https://github.com/FeiGeChuanShu/ncnn_Android_MoveNet
+- Used in: AutoCut Reframe (following the person in a clip). Downloaded from the pinned conversion URL the first time
+  it is used, after the app has shown its size, checked against its SHA-256, and removable in Settings.
+
+### UVR-MDX-NET Inst HQ 5 (voice separation)
+
+- Version: `UVR-MDX-NET-Inst_HQ_5.onnx` (about 56 MiB, ONNX), the UVR-MDX-NET Inst HQ 5 weights of the Ultimate Vocal
+  Remover project, taken from the ONNX mirror https://huggingface.co/raydotac/AudioSeparatorONNX.
+- Licence: MIT (UVR and the UVR-MDX-NET model weights; MDX-Net by KUIELab and Woosung Choi; text in appendix A.40).
+- Copyright: Copyright (c) 2022 Ultimate Vocal Remover; MDX-Net by KUIELab and Woosung Choi.
+- URL: https://github.com/Anjok07/ultimatevocalremovergui and https://github.com/kuielab/mdx-net
+- Used in: AI voice separation. The model is **not** part of the app: it is downloaded from the pinned URL the first
+  time it is used, after the app has shown its size, checked against its SHA-256, and removable in Settings.
+
 ### AI background removal 2.0
 
 - Version: `absent-cutout.bin` with `absent-cutout-768.param` and `absent-cutout-1024.param` (ncnn, fp16), published as
@@ -507,7 +551,7 @@ can remove the add-on.
 
 ### Background removal model (built in)
 
-- Version: `android/src/foss/assets/absent_bg.abg` (2,943,735 bytes, SHA-256
+- Version: `android/src/standard/assets/absent_bg.abg` (2,943,735 bytes, SHA-256
   `9bfbfcba996eb0b0b4f5da03d7dcbce704f5b8810101eb92f62b9e6d44465439`), a small segmentation network trained for
   AbsentMotion; weights stored as 8-bit integers and expanded to 32-bit floats on load. Its inference code,
   `shared/cpp/absent_bg/`, is part of AbsentMotion.
@@ -659,7 +703,7 @@ inspected for a `META-INF/NOTICE` file.
   `com.google.errorprone:error_prone_annotations` 2.28.0, `com.google.j2objc:j2objc-annotations` 3.0.0 and
   `com.google.code.findbugs:jsr305` 3.0.2, `jakarta.inject:jakarta.inject-api` 2.0.1, `javax.inject:javax.inject` 1,
   JetBrains' `org.jetbrains.kotlinx:atomicfu` 0.28.0 and the Checker Framework's `org.checkerframework:checker-qual` 3.43.0.
-  The list is the part of the resolved dependency tree (`./gradlew :app:dependencies --configuration fossReleaseRuntimeClasspath`)
+  The list is the part of the resolved dependency tree (`./gradlew :app:dependencies --configuration standardReleaseRuntimeClasspath`)
   that only CameraX reaches; release builds remove unused classes with R8.
 - Licence: Apache-2.0 (all of them except `checker-qual`, which is MIT; text in appendix A.20).
 - Copyright: see upstream.
@@ -681,6 +725,14 @@ inspected for a `META-INF/NOTICE` file.
 - Copyright: Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.
 - URL: https://github.com/google/brotli
 - Used in: opening WOFF2 fonts that a user imports, on Android and desktop.
+
+### ONNX Runtime
+
+- Version: 1.20.0 (`com.microsoft.onnxruntime:onnxruntime-android` on Android and `com.microsoft.onnxruntime:onnxruntime` in the desktop app).
+- Licence: MIT (text in appendix A.39).
+- Copyright: Copyright (c) Microsoft Corporation.
+- URL: https://github.com/microsoft/onnxruntime and https://onnxruntime.ai/
+- Used in: running the AI voice separation model on Android and desktop.
 
 ### kotlinx.coroutines
 
@@ -818,6 +870,76 @@ descriptions of the format. No code from these projects is in AbsentMotion; they
 - JPEXS Free Flash Decompiler, Copyright (C) 2010-2026 JPEXS, GNU LGPL 3.0 or later,
   https://github.com/jindrapetrik/jpexs-decompiler (the layout of the `bin/*.dat` picture files).
 
+### Beat and onset detection algorithms
+
+The beat marker and Beat Link detector (`shared/kotlin/app/absentmotion/audio/Beats.kt`) implements a Kotlin port of the
+SuperFlux onset detection function and the librosa tempogram and dynamic-programming beat tracker:
+
+- **librosa** (https://github.com/librosa/librosa), ISC License:
+  Copyright (c) 2013--2026, librosa development team.
+  Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted,
+  provided that the above copyright notice and this permission notice appear in all copies.
+  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+  INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+  THIS SOFTWARE.
+
+- **SuperFlux** (https://github.com/CPJKU/SuperFlux), BSD-2-Clause License:
+  Copyright (c) 2012 - 2014 Sebastian Böck. All rights reserved.
+  Redistribution and use in source and binary forms, with or without modification, are permitted provided that the
+  following conditions are met: (1) Redistributions of source code must retain the above copyright notice, this list of
+  conditions and the following disclaimer; (2) Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation and/or other materials provided with the
+  distribution.
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+  INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+  SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+  WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+  THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+### Time Slice effect references (no code included)
+
+The Time Slice effect (`shared/cpp/styles.cpp`, `shared/kotlin/app/zenomotion/model/FeedbackTrail.kt`) was written for
+AbsentMotion. It redraws the layer at an earlier or later moment inside each strip or ring instead of reading pixels out of
+a frame buffer, so no code from these projects could be reused; they are named because their behaviour was studied:
+
+- ofxSlitScan, Copyright (c) 2010, 2011 James George, MIT licence, https://github.com/obviousjim/ofxSlitScan (a time
+  delay that grows across the frame, each part of the picture showing an older frame from the history).
+- openfx-misc SlitScan, Copyright (C) 2013-2018 INRIA, GNU GPL 2.0 or later, https://github.com/NatronGitHub/openfx-misc
+  (horizontal and vertical retime ramps with an offset per pixel row or column).
+
+### dyn4j 5.0.2
+
+Shared Android and desktop rigid-body solver, distributed under the BSD 3-Clause licence.
+
+Copyright (c) 2010-2021 William Bittle  http://www.dyn4j.org/
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted
+provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this list of conditions
+and the following disclaimer.
+* Redistributions in binary form must reproduce the above copyright notice, this list of conditions
+and the following disclaimer in the documentation and/or other materials provided with the
+distribution.
+* Neither the name of the copyright holder nor the names of its contributors may be used to endorse or
+promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER
+IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Used by the Text Physics effect (`shared/kotlin/app/zenomotion/physics/TextPhysics.kt`) on Android and desktop.
+
 ---
 
 ## 4. Fonts, icons and effect thumbnails
@@ -836,17 +958,17 @@ When Settings > Editor > Emoji Style is set to Android, text layers draw emoji w
 
 ### Google Fonts
 
-AbsentMotion contains 50 font families that work without a network connection, and offers 100 more that the
+ZenoMotion contains 52 font families that work without a network connection, and offers 98 more that the
 app downloads from Google's font servers (`fonts.googleapis.com`, `fonts.gstatic.com`) when a user picks one. A downloaded
 family keeps its own licence: the SIL Open Font License 1.1, the Apache License 2.0 or the Ubuntu Font Licence 1.0, as stated
 for that family at https://fonts.google.com/. Text a user sets in any of these fonts belongs to the user.
 
 The built-in fonts are copied from the repository https://github.com/google/fonts at commit
 `47d54ca1ebb14fd864695f1d39dc734f39017c33`. The table lists, for each family, the copyright line from the font, the licence and the licence file that
-ships next to the font files in the app. 35 families are modified: variable fonts were turned into static Regular and Bold
+ships next to the font files in the app. 36 families are modified: variable fonts were turned into static Regular and Bold
 instances, and every font was cut down to the Latin, Cyrillic and Vietnamese letters and (for Hindi, Thai and Arabic fonts)
-the writing system of that font, with `tools/gen_fonts.py` and fontTools. The 15 families whose copyright holders reserve
-the font name (Abril Fatface, Alfa Slab One, Bitter, Comfortaa, DM Serif Display, Dancing Script, Kaushan Script, Lobster, Lora, Orbitron, Playfair Display, Press Start 2P, Quicksand, Raleway, Righteous) are included exactly as published, because the SIL Open Font License
+the writing system of that font, with `tools/gen_fonts.py` and fontTools. The 16 families whose copyright holders reserve
+the font name (Abril Fatface, Alfa Slab One, Bitter, Comfortaa, DM Serif Display, Dancing Script, Instrument Serif, Kaushan Script, Lobster, Lora, Orbitron, Playfair Display, Press Start 2P, Quicksand, Raleway, Righteous) are included exactly as published, because the SIL Open Font License
 does not allow a modified version to keep a reserved name. The licence text of the SIL Open Font License 1.1 is in
 appendix A.13; the Apache License 2.0 text is in appendix A.21.
 
@@ -871,6 +993,7 @@ appendix A.13; the Apache License 2.0 text is in appendix A.21.
 | Fredoka | Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One) | SIL Open Font License 1.1 | `assets/fonts/Fredoka/OFL.txt` |
 | Great Vibes | Copyright 2010 The Great Vibes Pro Project Authors (https://github.com/googlefonts/great-vibes) | SIL Open Font License 1.1 | `assets/fonts/GreatVibes/OFL.txt` |
 | Hind | Copyright (c) 2014 Indian Type Foundry (info@indiantypefoundry.com) | SIL Open Font License 1.1 | `assets/fonts/Hind/OFL.txt` |
+| Instrument Serif | Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif) | SIL Open Font License 1.1 | `assets/fonts/InstrumentSerif/OFL.txt` |
 | Inter | Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) | SIL Open Font License 1.1 | `assets/fonts/Inter/OFL.txt` |
 | JetBrains Mono | Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) | SIL Open Font License 1.1 | `assets/fonts/JetBrainsMono/OFL.txt` |
 | Kanit | Copyright 2020 The Kanit Project Authors (https://github.com/cadsondemak/kanit) | SIL Open Font License 1.1 | `assets/fonts/Kanit/OFL.txt` |
@@ -899,9 +1022,28 @@ appendix A.13; the Apache License 2.0 text is in appendix A.21.
 | Roboto Slab | Copyright 2018 The Roboto Slab Project Authors (https://github.com/googlefonts/robotoslab) | Apache License 2.0 | `assets/fonts/RobotoSlab/LICENSE.txt` |
 | Rubik | Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik) | SIL Open Font License 1.1 | `assets/fonts/Rubik/OFL.txt` |
 | Satisfy | Copyright (c) 2011 by Font Diner, Inc. All rights reserved. | Apache License 2.0 | `assets/fonts/Satisfy/LICENSE.txt` |
+| Space Grotesk | Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk) | SIL Open Font License 1.1 | `assets/fonts/SpaceGrotesk/OFL.txt` |
 | Space Mono | Copyright 2016 The Space Mono Project Authors (https://github.com/googlefonts/spacemono) | SIL Open Font License 1.1 | `assets/fonts/SpaceMono/OFL.txt` |
 | Tajawal | (c) 2017 by Boutros International. All rights reserved. | SIL Open Font License 1.1 | `assets/fonts/Tajawal/OFL.txt` |
 | Work Sans | Copyright 2019 The Work Sans Project Authors (https://github.com/weiweihuanghuang/Work-Sans) | SIL Open Font License 1.1 | `assets/fonts/WorkSans/OFL.txt` |
+
+### Instrument Serif (ZenoMotion interface font)
+
+Instrument Serif Regular and Italic (version 1.000) are bundled in `shared/assets/fonts/InstrumentSerif/` for the
+ZenoMotion interface and wordmark. They come from https://github.com/Instrument/instrument-serif and the Google Fonts
+repository (`ofl/instrumentserif`). Copyright 2022 The Instrument Serif Project Authors
+(https://github.com/Instrument/instrument-serif), designed by Rodrigo Fuenzalida and Jordan Egstad. Licensed under the
+SIL Open Font License 1.1 (text in appendix A.13; a copy ships at `assets/fonts/InstrumentSerif/OFL.txt`). Added by
+ZenoMotion; not part of upstream AbsentMotion.
+
+### Space Grotesk (ZenoMotion interface font)
+
+Space Grotesk Regular and Bold (version 2.000) are bundled in `shared/assets/fonts/SpaceGrotesk/` for the ZenoMotion
+interface. They come from https://github.com/floriankarsten/space-grotesk and the Google Fonts repository
+(`ofl/spacegrotesk`). Copyright 2020 The Space Grotesk Project Authors
+(https://github.com/floriankarsten/space-grotesk), designed by Florian Karsten. Licensed under the SIL Open Font
+License 1.1 (text in appendix A.13; a copy ships at `assets/fonts/SpaceGrotesk/OFL.txt`). Added by ZenoMotion; not part
+of upstream AbsentMotion.
 
 ### Icons
 
@@ -987,8 +1129,6 @@ only when a user adds a pack and keep their own licences:
   General Public License, version 3 (text in appendix A.37). The pack is a separate work under that licence; it is not
   part of AbsentMotion. `tools/alight_fx/overrides.json`, which the pack's converter uses and which quotes short lines of
   these effects' shader code, is under the same licence; it is a build tool and not part of the app.
-- Ultra Motion: effects collected by Ultra Motion from many modders (https://github.com/Hibandd122/AlightMotionUltra); no
-  licence is given.
 
 ---
 
@@ -6948,4 +7088,88 @@ From `LICENSE` of https://github.com/microsoft/Cream (TinyViT, used inside Mobil
     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE
+~~~~
+
+### A.39 ONNX Runtime (MIT)
+
+From `LICENSE` of https://github.com/microsoft/onnxruntime.
+
+~~~~text
+MIT License
+
+Copyright (c) Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+~~~~
+
+### A.40 Ultimate Vocal Remover and UVR-MDX-NET (MIT)
+
+From `LICENSE` of https://github.com/Anjok07/ultimatevocalremovergui.
+
+~~~~text
+MIT License
+
+Copyright (c) 2022 Ultimate Vocal Remover
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+~~~~
+
+### A.41 Box2D (MIT)
+
+From `LICENSE` of https://github.com/erincatto/box2d (vendored in `shared/cpp/box2d/LICENSE`).
+
+~~~~text
+MIT License
+
+Copyright (c) 2019 Erin Catto
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ~~~~
